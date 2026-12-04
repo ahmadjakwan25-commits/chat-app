@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>যাকওয়ান লাইব্রেরী</title>
+<style>
+:root{--green:#087e69;--dark:#075b4d;--orange:#ffbd35;--bg:#f5f6f8;--text:#202522}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text)}
+button,input{font:inherit}button{cursor:pointer}
+.topbar{background:var(--dark);color:#fff;text-align:center;padding:8px 12px;font-size:13px}
+header{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px #00000010}
+.header-main{max-width:1200px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:22px}
+.logo{font-size:27px;font-weight:800;color:var(--green);white-space:nowrap}
+.search{display:flex;flex:1;max-width:620px}
+.search input{width:100%;min-width:0;padding:12px 14px;border:1px solid #d8dfdc;border-right:0;border-radius:7px 0 0 7px;outline:none}
+.search input:focus{border-color:var(--green)}
+.search button{border:0;background:var(--green);color:white;padding:0 20px;border-radius:0 7px 7px 0}
+.header-actions{margin-left:auto;display:flex;gap:9px}
+.header-actions button{border:1px solid #e5e9e7;background:#fff;border-radius:7px;padding:10px 12px;color:#333}
+.header-actions button:hover{border-color:var(--green);color:var(--green)}
+nav{background:var(--green);color:white}
+.nav-inner{max-width:1200px;margin:auto;padding:11px 18px;display:flex;gap:25px;overflow-x:auto;white-space:nowrap}
+nav a{color:#fff;text-decoration:none;font-size:14px;cursor:pointer}
+nav a:hover{text-decoration:underline}
+.container{max-width:1200px;margin:22px auto;padding:0 18px}
+.hero{background:linear-gradient(110deg,#075d4f,#149b7c);border-radius:13px;min-height:220px;padding:34px 38px;color:#fff;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+.hero h1{font-size:clamp(24px,4vw,36px);margin-bottom:12px}
+.hero p{line-height:1.9;color:#e7fff8}
+.hero button{margin-top:18px;background:var(--orange);color:#2d2d2d;border:0;border-radius:6px;padding:11px 22px;font-weight:bold}
+.hero-art{font-size:100px;filter:drop-shadow(0 9px 8px #003b3040);padding:0 25px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:27px 0 15px}
+.section-head h2{font-size:21px}
+.section-head button{border:0;background:none;color:var(--green);font-size:13px}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.category{background:#fff;border-radius:9px;padding:17px 8px;text-align:center;box-shadow:0 2px 8px #00000008;cursor:pointer;border:1px solid transparent}
+.category:hover{border-color:#a5d6ca;transform:translateY(-2px)}
+.category .emoji{font-size:30px;margin-bottom:8px}
+.category p{font-size:13px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}
+.toolbar select{padding:9px;border:1px solid #dce2df;border-radius:6px;background:#fff}
+.products{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+.product{background:#fff;border-radius:9px;padding:12px;position:relative;box-shadow:0 2px 9px #00000009;transition:.2s;min-width:0}
+.product:hover{transform:translateY(-3px);box-shadow:0 6px 18px #00000012}
+.cover{height:178px;background:#f1f4f2;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:contain}
+.cover-fallback{width:112px;height:150px;border-radius:3px;box-shadow:4px 5px 9px #0003;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#fff;font-weight:bold;line-height:1.6}
+.product h3{font-size:14px;line-height:1.6;margin:11px 0 4px;height:44px;overflow:hidden}
+.author{font-size:12px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:9px}
+.price{font-size:16px;color:var(--green);font-weight:bold}
+.old-price{font-size:12px;color:#999;text-decoration:line-through;margin-left:5px}
+.discount{position:absolute;left:18px;top:18px;background:#fff0c9;color:#8a5a00;padding:4px 6px;border-radius:4px;font-size:11px}
+.wish{position:absolute;right:17px;top:17px;border:0;border-radius:50%;background:#fff;width:30px;height:30px;font-size:17px;box-shadow:0 1px 5px #0002}
+.add{width:100%;margin-top:11px;padding:9px;border:0;border-radius:5px;background:var(--green);color:#fff;font-size:13px}
+.add:hover{background:var(--dark)}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:#777;background:#fff;border-radius:9px}
+footer{margin-top:45px;background:#123d36;color:#e9f7f3;text-align:center;padding:32px 15px;line-height:2}
+footer strong{font-size:24px;color:var(--orange)}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:50;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:560px;max-height:85vh;overflow:auto;background:#fff;border-radius:12px;padding:20px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.modal-head button{border:0;background:none;font-size:26px}
+.cart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+.cart-row small{display:block;color:#777;margin-top:4px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button,.remove{border:0;background:#edf2ef;border-radius:4px;padding:5px 9px}
+.remove{color:#b22}
+.total{font-weight:bold;font-size:18px;text-align:right;padding:17px 0}
+.checkout{width:100%;padding:12px;border:0;border-radius:6px;background:var(--green);color:#fff}
+.note{font-size:12px;color:#777;margin-top:10px;line-height:1.6}
+.detail{display:grid;grid-template-columns:140px 1fr;gap:18px}
+.detail .cover{height:190px}
+.detail p{line-height:1.8;color:#555;font-size:14px;margin:10px 0}
+@media(max-width:900px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.categories{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){
+ .header-main{padding:12px;gap:10px;flex-wrap:wrap}.logo{font-size:23px}
+ .search{order:3;flex-basis:100%;max-width:none}
+ .header-actions{gap:5px}.header-actions button{padding:8px;font-size:12px}
+ .nav-inner{gap:19px;padding:11px 13px}
+ .container{padding:0 12px;margin-top:14px}
+ .hero{padding:24px 18px;min-height:175px}.hero-art{font-size:65px;padding:0 4px}
+ .hero p{font-size:13px}.hero button{padding:9px 15px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .cover{height:150px}.product{padding:9px}.product h3{font-size:13px}
+ .categories{gap:8px}.category{padding:13px 5px}.category .emoji{font-size:25px}
+ .section-head h2{font-size:18px}
+}
+
+/* ===== Islamic elegant theme: emerald, midnight, ivory & gold ===== */
+:root{
+ --green:#075b49;
+ --dark:#082f2a;
+ --orange:#d5ad55;
+ --bg:#f5f2e9;
+ --text:#1d302b;
+}
+body{
+ background:
+  radial-gradient(circle at 12% 12%,rgba(213,173,85,.08),transparent 24%),
+  radial-gradient(circle at 88% 35%,rgba(7,91,73,.055),transparent 25%),
+  #f5f2e9;
+ color:#20352f;
+}
+.topbar{
+ background:linear-gradient(90deg,#061f1c,#103f35,#061f1c);
+ color:#f7e7b7;
+ letter-spacing:.15px;
+ border-bottom:1px solid rgba(213,173,85,.5);
+}
+header{background:rgba(255,253,247,.97);box-shadow:0 4px 18px rgba(12,48,39,.09)}
+.logo{color:#075b49;letter-spacing:.3px}
+.search input{background:#fffdf8;border-color:#d9d0b9}
+.search input:focus{border-color:#b38a35;box-shadow:0 0 0 3px rgba(213,173,85,.12)}
+.search button{
+ background:linear-gradient(135deg,#0b6a53,#064638);
+ color:#fff4d6;
+}
+.header-actions button{background:#fffdf8;border-color:#e3dac6;color:#25443a}
+.header-actions button:hover{border-color:#c9a34c;color:#075b49;background:#fbf5e6}
+nav{background:linear-gradient(90deg,#082f2a,#0b5142,#082f2a);border-top:1px solid rgba(213,173,85,.35);border-bottom:2px solid #c9a34c}
+nav a{color:#f7edcf}
+nav a:hover{color:#f1ce78;text-decoration:none}
+.hero{
+ position:relative;
+ isolation:isolate;
+ background:
+  radial-gradient(circle at 85% 15%,rgba(221,190,112,.22),transparent 24%),
+  radial-gradient(circle at 12% 110%,rgba(44,143,111,.38),transparent 35%),
+  linear-gradient(115deg,#062f29 0%,#075b49 52%,#123e35 100%);
+ border:1px solid rgba(213,173,85,.55);
+ box-shadow:0 12px 30px rgba(5,54,43,.17);
+}
+.hero:before,.hero:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ border:1px solid rgba(237,210,145,.19);
+ transform:rotate(45deg);
+}
+.hero:before{width:190px;height:190px;right:12%;top:-105px;box-shadow:0 0 0 14px rgba(237,210,145,.035),0 0 0 28px rgba(237,210,145,.025)}
+.hero:after{width:120px;height:120px;right:4%;bottom:-75px;box-shadow:0 0 0 12px rgba(237,210,145,.04),0 0 0 24px rgba(237,210,145,.025)}
+.hero h1{color:#fff6dc;text-shadow:0 2px 8px #001e19}
+.hero p{color:#e7e6d5}
+.hero button{
+ background:linear-gradient(135deg,#f0d38a,#c79a3e);
+ color:#27382d;box-shadow:0 4px 12px #001d1838;
+}
+.hero button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.hero-art{
+ color:#f4d990;
+ text-shadow:0 5px 15px #001c17;
+ filter:drop-shadow(0 9px 8px #001c1766);
+}
+.section-head{position:relative}
+.section-head h2{color:#123f34}
+.section-head h2:after{
+ content:"";display:block;width:54px;height:3px;margin-top:7px;border-radius:3px;
+ background:linear-gradient(90deg,#b88d39,#e5d3a0);
+}
+.section-head button{color:#956f24}
+.categories{gap:13px}
+.category{
+ background:linear-gradient(145deg,#fffdf7,#f1ecdd);
+ border:1px solid #e8dfc9;
+ box-shadow:0 4px 12px rgba(41,58,42,.055);
+}
+.category:hover{
+ border-color:#c8a653;background:#fff9e9;
+ box-shadow:0 8px 18px rgba(83,67,28,.10);
+}
+.category .emoji{filter:drop-shadow(0 2px 2px #b9a16a44)}
+.product{
+ background:linear-gradient(160deg,#fffefa,#fbf8ef);
+ border:1px solid #e9e1d0;
+ box-shadow:0 4px 13px rgba(39,53,39,.06);
+}
+.product:hover{box-shadow:0 9px 22px rgba(35,66,51,.13);border-color:#d7c18b}
+.cover{background:linear-gradient(145deg,#eee8d8,#f9f6ed);border:1px solid #eee5d1}
+.cover-fallback{
+ border:3px double rgba(246,224,167,.65);
+ outline:1px solid rgba(104,76,28,.18);
+ outline-offset:-7px;
+ box-shadow:5px 7px 13px #26382d40;
+}
+.product h3{color:#263b32}
+.author{color:#7c8174}
+.price{color:#087052}
+.discount{background:#f5e7bd;color:#785719;border:1px solid #e8d39a}
+.wish{color:#916c2a;border:1px solid #eee3c9}
+.add{
+ background:linear-gradient(110deg,#0a624d,#084638);
+ color:#fff8e5;border:1px solid #0b5a47;
+}
+.add:hover{background:linear-gradient(110deg,#0b765a,#07513f)}
+.toolbar select{background:#fffdf7;border-color:#dfd5bd;color:#3d4b40}
+footer{
+ background:
+  radial-gradient(circle at 85% 0%,rgba(205,167,80,.14),transparent 27%),
+  linear-gradient(120deg,#061f1c,#103d33,#061f1c);
+ border-top:3px solid #b99243;
+ color:#e9e5d3;
+}
+footer strong{color:#e7c879}
+.modal-box{background:#fffdf7;border:1px solid #e4d8bb;box-shadow:0 18px 55px #071f1b44}
+.modal-head h2{color:#123f34}
+.checkout{background:linear-gradient(110deg,#0a654f,#074638);color:#fff7df}
+.checkout:hover{filter:brightness(1.08)}
+.cart-row{border-color:#eee6d6}
+.empty{background:#faf7ed;color:#6e7569;border:1px dashed #d9c99f}
+@media(max-width:650px){
+ .hero{border-radius:10px}
+ .hero-art{opacity:.9}
+ .categories{gap:8px}
+}
+
+
+.products{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))!important;gap:10px}
+.product{padding:8px;text-align:center}.cover{height:120px!important}.product h3{height:auto;min-height:40px;margin:8px 0 0;font-size:13px}
+.search input{border-right:1px solid #d9d0b9!important;border-radius:7px!important}
+.acts{display:flex;gap:6px;flex-shrink:0}.field{display:block;width:100%;padding:11px;border:1px solid #ddd;border-radius:6px;margin-top:5px;background:#fff}
+.thumb{width:34px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0}
+.cart-row .nm{flex:1;min-width:0;overflow-wrap:anywhere}.hidden{display:none!important}
+</style></head>
+<body>
+<header><div class="header-main">
+ <div class="header-actions" style="margin:0"><button id="backBtn" type="button">← ফিরে যান</button></div>
+ <div class="logo">📗 যাকওয়ান লাইব্রেরী</div>
+ <div class="header-actions"><button id="adminBtn" type="button">⚙️ অ্যাডমিন</button></div>
+ <div class="search"><input id="searchInput" type="search" placeholder="বইয়ের নাম লিখে খুঁজুন..."></div>
+</div></header>
+<main class="container">
+ <section class="hero"><div><h1>ব্যক্তিগত লাইব্রেরি</h1><p>আমাদের সংগ্রহের সব বই এক জায়গায়।</p></div><div class="hero-art">📚</div></section>
+ <div class="section-head"><h2>বইসমূহ</h2><span id="count"></span></div>
+ <section class="products" id="books"></section>
+</main>
+<div class="modal" id="adminModal"><div class="modal-box">
+ <div class="modal-head"><h2>⚙️ অ্যাডমিন প্যানেল</h2><button id="closeAdmin" type="button">×</button></div>
+ <form id="form" style="display:grid;gap:10px">
+  <label>বইয়ের নাম<input class="field" id="name" required maxlength="200"></label>
+  <label>ছবি (না দিলেও চলবে)<input class="field" id="photo" type="file" accept="image/*"></label>
+  <p class="note">ছবি নিজে থেকে খুব ছোট হয়ে সেভ হবে।</p>
+  <div style="display:flex;gap:8px"><button class="checkout" id="saveBtn" type="submit">যোগ করুন</button><button class="remove" id="cancel" type="button">বাতিল</button></div>
+ </form>
+ <div id="list" style="margin-top:14px"></div>
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+var sb=null,books=[],urls={},editId=null,channel=null;
+try{sb=window.parent!==window?window.parent.sb:null;}catch(e){}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function toast(m){var t=el('div',null,m);t.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#173f35;color:#fff;padding:12px 20px;border-radius:7px;z-index:99;width:max-content;max-width:90vw';document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
+function message(m){$('books').textContent='';$('books').appendChild(el('div','empty',m));}
+function cover(b){var c=el('div','cover');if(b.photo_path&&urls[b.photo_path]){var i=el('img');i.src=urls[b.photo_path];i.alt=b.name;i.loading='lazy';c.appendChild(i);}else{var f=el('div','cover-fallback',b.name);f.style.cssText='background:#26745d;width:78px;height:106px;font-size:12px;overflow:hidden';c.appendChild(f);}return c;}
+function render(){
+ var q=$('searchInput').value.trim().toLowerCase();
+ var list=books.filter(function(b){return b.name.toLowerCase().indexOf(q)>=0;});
+ $('count').textContent=list.length.toLocaleString('bn-BD')+'টি বই';
+ if(!list.length)message(books.length?'এই নামে কোনো বই নেই।':'এখনো কোনো বই যোগ করা হয়নি। ⚙️ অ্যাডমিন থেকে যোগ করুন।');
+ else{$('books').textContent='';list.forEach(function(b){var a=el('article','product');a.appendChild(cover(b));a.appendChild(el('h3',null,b.name));$('books').appendChild(a);});}
+ $('list').textContent='';
+ books.forEach(function(b){
+  var r=el('div','cart-row');
+  if(b.photo_path&&urls[b.photo_path]){var i=el('img','thumb');i.src=urls[b.photo_path];i.alt='';r.appendChild(i);}
+  r.appendChild(el('b','nm',b.name));
+  var w=el('div','acts'),e=el('button','remove','✏️'),d=el('button','remove','মুছুন');e.type=d.type='button';e.style.color='#333';
+  e.onclick=function(){editId=b.id;$('name').value=b.name;$('photo').value='';$('saveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';$('name').focus();};
+  d.onclick=function(){remove(b);};
+  w.appendChild(e);w.appendChild(d);r.appendChild(w);$('list').appendChild(r);
+ });
+}
+async function load(){
+ var r=await sb.from('library_books').select('id,name,photo_path').order('created_at',{ascending:false});
+ if(r.error){message('বই লোড হয়নি। ইন্টারনেট দেখুন, আর library.sql একবার চালানো হয়েছে কিনা দেখুন।');return;}
+ books=r.data;
+ var need=books.map(function(b){return b.photo_path;}).filter(function(p){return p&&!urls[p];});
+ if(need.length){var s=await sb.storage.from('media').createSignedUrls(need,86400);(s.data||[]).forEach(function(x){if(x.signedUrl)urls[x.path]=x.signedUrl;});}
+ render();
+}
+/* ছবি ছোট করা: লম্বা দিক সর্বোচ্চ ২৪০ পিক্সেল */
+function shrink(file){return new Promise(function(ok,no){
+ var img=new Image(),u=URL.createObjectURL(file);
+ img.onload=function(){var k=Math.min(1,240/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no(new Error('photo'));},'image/jpeg',0.7);};
+ img.onerror=function(){URL.revokeObjectURL(u);no(new Error('photo'));};img.src=u;});}
+function drop(path){if(path)sb.storage.from('media').remove([path]).then(function(){},function(){});}
+function reset(){editId=null;$('form').reset();$('saveBtn').textContent='যোগ করুন';}
+$('form').onsubmit=async function(ev){
+ ev.preventDefault();
+ if(!sb){toast('আগে অ্যাপে লগইন করুন');return;}
+ var name=$('name').value.trim(),file=$('photo').files[0],old=books.find(function(b){return b.id===editId;}),path=null;
+ if(!name)return;
+ $('saveBtn').disabled=true;
+ try{
+  if(file){var blob=await shrink(file);path='library/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+   var up=await sb.storage.from('media').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error){path=null;throw up.error;}}
+  var row={name:name};if(path)row.photo_path=path;
+  var r=editId?await sb.from('library_books').update(row).eq('id',editId):await sb.from('library_books').insert(row);
+  if(r.error)throw r.error;
+  if(path&&old)drop(old.photo_path);
+  toast(editId?'পরিবর্তন হয়েছে':'বই যোগ হয়েছে');reset();await load();
+ }catch(e){drop(path);toast('সেভ হয়নি, আবার চেষ্টা করুন');}
+ $('saveBtn').disabled=false;
+};
+async function remove(b){
+ if(!confirm('“'+b.name+'” মুছে ফেলবেন?'))return;
+ var r=await sb.from('library_books').delete().eq('id',b.id);
+ if(r.error){toast('মোছা যায়নি');return;}
+ drop(b.photo_path);if(editId===b.id)reset();await load();
+}
+function closeAdmin(){$('adminModal').classList.remove('show');reset();}
+$('adminBtn').onclick=function(){$('adminModal').classList.add('show');};
+$('closeAdmin').onclick=closeAdmin;$('cancel').onclick=reset;
+$('searchInput').oninput=render;
+$('backBtn').onclick=function(){try{window.parent.__libClose();}catch(e){history.back();}};
+/* অ্যাপ থেকে ডাকা হয় */
+window.libBack=function(){if($('adminModal').classList.contains('show')){closeAdmin();return true;}return false;};
+window.libOpen=async function(){
+ try{sb=window.parent.sb;}catch(e){}
+ var s=sb&&await sb.auth.getSession();
+ if(!s||!s.data.session){books=[];urls={};message('লাইব্রেরি দেখতে আগে অ্যাপে লগইন করুন।');return;}
+ if(!channel)channel=sb.channel('library').on('postgres_changes',{event:'*',schema:'public',table:'library_books'},function(){load();}).subscribe();
+ load();
+};
+window.libOpen();
+})();
+</script>
+</body></html>
