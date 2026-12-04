@@ -223,7 +223,7 @@ footer strong{color:#e7c879}
  <div class="header-actions" style="margin:0"><button id="backBtn" type="button">← ফিরে যান</button></div>
  <div class="logo">📗 যাকওয়ান লাইব্রেরী</div>
  <div class="header-actions"><button id="adminBtn" type="button">⚙️ অ্যাডমিন</button></div>
- <div class="search"><input id="searchInput" type="search" placeholder="বইয়ের নাম লিখে খুঁজুন..."></div>
+ <div class="search"><input id="searchInput" type="search" placeholder="বই, লেখক, নম্বর বা মাকতাবা দিয়ে খুঁজুন..."></div>
 </div></header>
 <main class="container">
  <section class="hero"><div><h1>ব্যক্তিগত লাইব্রেরি</h1><p>আমাদের সংগ্রহের সব বই এক জায়গায়।</p></div><div class="hero-art">📚</div></section>
@@ -234,6 +234,9 @@ footer strong{color:#e7c879}
  <div class="modal-head"><h2>⚙️ অ্যাডমিন প্যানেল</h2><button id="closeAdmin" type="button">×</button></div>
  <form id="form" style="display:grid;gap:10px">
   <label>বইয়ের নাম<input class="field" id="name" required maxlength="200"></label>
+  <label>লেখকের নাম<input class="field" id="author" maxlength="200"></label>
+  <label>বই নম্বর<input class="field" id="bookNo" maxlength="50"></label>
+  <label>মাকতাবা<input class="field" id="maktaba" maxlength="200"></label>
   <label>ছবি (না দিলেও চলবে)<input class="field" id="photo" type="file" accept="image/*"></label>
   <p class="note">ছবি নিজে থেকে খুব ছোট হয়ে সেভ হবে।</p>
   <div style="display:flex;gap:8px"><button class="checkout" id="saveBtn" type="submit">যোগ করুন</button><button class="remove" id="cancel" type="button">বাতিল</button></div>
@@ -249,25 +252,27 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function toast(m){var t=el('div',null,m);t.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#173f35;color:#fff;padding:12px 20px;border-radius:7px;z-index:99;width:max-content;max-width:90vw';document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
 function message(m){$('books').textContent='';$('books').appendChild(el('div','empty',m));}
 function cover(b){var c=el('div','cover');if(b.photo_path&&urls[b.photo_path]){var i=el('img');i.src=urls[b.photo_path];i.alt=b.name;i.loading='lazy';c.appendChild(i);}else{var f=el('div','cover-fallback',b.name);f.style.cssText='background:#26745d;width:78px;height:106px;font-size:12px;overflow:hidden';c.appendChild(f);}return c;}
+function digits(t){return String(t||'').toLowerCase().replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
+function info(b){var d=el('div');[['লেখক',b.author],['বই নং',b.book_no],['মাকতাবা',b.maktaba]].forEach(function(x){if(x[1]){var l=el('div',null,x[0]+': '+x[1]);l.style.cssText='font-size:11px;color:#6b736a;margin-top:3px;overflow-wrap:anywhere;line-height:1.5';d.appendChild(l);}});return d;}
 function render(){
- var q=$('searchInput').value.trim().toLowerCase();
- var list=books.filter(function(b){return b.name.toLowerCase().indexOf(q)>=0;});
+ var q=digits($('searchInput').value.trim());
+ var list=books.filter(function(b){return [b.name,b.author,b.book_no,b.maktaba].some(function(v){return digits(v).indexOf(q)>=0;});});
  $('count').textContent=list.length.toLocaleString('bn-BD')+'টি বই';
- if(!list.length)message(books.length?'এই নামে কোনো বই নেই।':'এখনো কোনো বই যোগ করা হয়নি। ⚙️ অ্যাডমিন থেকে যোগ করুন।');
- else{$('books').textContent='';list.forEach(function(b){var a=el('article','product');a.appendChild(cover(b));a.appendChild(el('h3',null,b.name));$('books').appendChild(a);});}
+ if(!list.length)message(books.length?'কোনো বই পাওয়া যায়নি।':'এখনো কোনো বই যোগ করা হয়নি। ⚙️ অ্যাডমিন থেকে যোগ করুন।');
+ else{$('books').textContent='';list.forEach(function(b){var a=el('article','product');a.appendChild(cover(b));a.appendChild(el('h3',null,b.name));a.appendChild(info(b));$('books').appendChild(a);});}
  $('list').textContent='';
  books.forEach(function(b){
   var r=el('div','cart-row');
   if(b.photo_path&&urls[b.photo_path]){var i=el('img','thumb');i.src=urls[b.photo_path];i.alt='';r.appendChild(i);}
-  r.appendChild(el('b','nm',b.name));
+  var n=el('div','nm');n.appendChild(el('b',null,b.name));n.appendChild(info(b));r.appendChild(n);
   var w=el('div','acts'),e=el('button','remove','✏️'),d=el('button','remove','মুছুন');e.type=d.type='button';e.style.color='#333';
-  e.onclick=function(){editId=b.id;$('name').value=b.name;$('photo').value='';$('saveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';$('name').focus();};
+  e.onclick=function(){editId=b.id;$('name').value=b.name;$('author').value=b.author||'';$('bookNo').value=b.book_no||'';$('maktaba').value=b.maktaba||'';$('photo').value='';$('saveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';$('name').focus();};
   d.onclick=function(){remove(b);};
   w.appendChild(e);w.appendChild(d);r.appendChild(w);$('list').appendChild(r);
  });
 }
 async function load(){
- var r=await sb.from('library_books').select('id,name,photo_path').order('created_at',{ascending:false});
+ var r=await sb.from('library_books').select('id,name,author,book_no,maktaba,photo_path').order('created_at',{ascending:false});
  if(r.error){message('বই লোড হয়নি। ইন্টারনেট দেখুন, আর library.sql একবার চালানো হয়েছে কিনা দেখুন।');return;}
  books=r.data;
  var need=books.map(function(b){return b.photo_path;}).filter(function(p){return p&&!urls[p];});
@@ -291,7 +296,7 @@ $('form').onsubmit=async function(ev){
  try{
   if(file){var blob=await shrink(file);path='library/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
    var up=await sb.storage.from('media').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error){path=null;throw up.error;}}
-  var row={name:name};if(path)row.photo_path=path;
+  var row={name:name,author:$('author').value.trim(),book_no:$('bookNo').value.trim(),maktaba:$('maktaba').value.trim()};if(path)row.photo_path=path;
   var r=editId?await sb.from('library_books').update(row).eq('id',editId):await sb.from('library_books').insert(row);
   if(r.error)throw r.error;
   if(path&&old)drop(old.photo_path);
