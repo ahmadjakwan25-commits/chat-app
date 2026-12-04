@@ -9443,7 +9443,9 @@ apply();
     <div class="nbTop"><button id="nbEdBack" type="button">←</button><b id="nbEdTitle">নোট</b><span id="nbSt"></span><button id="nbEdit" type="button" aria-label="এডিট করুন">✏️ এডিট</button><button id="nbDzBtn" type="button" aria-label="রং ও পাতার ডিজাইন" title="রং ও ডিজাইন">🎨</button></div>
     <div class="nbEdBody">
       <input id="nbT" class="t" type="text" placeholder="শিরোনাম" maxlength="200">
+      <input id="nbW" type="text" placeholder="✍️ লেখকের নাম" maxlength="100">
       <textarea id="nbB" placeholder="এখানে লিখুন…"></textarea>
+      <div id="nbRp" class="hidden"><b>💬 উত্তর</b><div id="nbRpList"></div><div class="nbRpIn"><textarea id="nbRpT" rows="1" maxlength="2000" placeholder="উত্তর লিখুন…"></textarea><button id="nbRpSend" type="button">পাঠান</button></div></div>
       <div id="nbDz" class="hidden"><div class="nbDzHd"><b>🎨 রং ও ডিজাইন</b><button id="nbDzX" type="button" aria-label="বন্ধ করুন">✕</button></div>
         <div class="nbLbl" id="nbSwL">🎨 পাতার রং</div>
         <div class="nbTools" id="nbSw"></div>
@@ -9460,6 +9462,17 @@ apply();
     <h4>🔤 ফন্ট সেটিং</h4><div id="nbFtG"></div>
   </div></div>
 </div>
+<style>
+#nbW{flex:none;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid rgba(0,0,0,.12);border-radius:10px;font:inherit;font-size:14px;background:#fff;color:#1f2937}
+#nbRp{flex:none;max-height:36vh;overflow-y:auto;background:#fff;color:#1f2937;border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:8px 10px;text-align:left}
+#nbRpList .it{margin-top:6px;padding:6px 10px;border-radius:10px;background:#f3f4f6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#nbRpList .it.me{background:#fef3c7}
+#nbRpList small{display:block;color:#6b7280;font-size:11px}
+#nbRpList small button{border:0;background:none;color:#b91c1c;font-size:11px;padding:0 0 0 8px}
+#nbk .nbRpIn{display:flex;gap:6px;margin-top:8px}
+#nbk .nbRpIn textarea{flex:1;min-width:0;min-height:38px;height:38px;resize:none;border:1px solid #d1d5db;border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;background:#fff;color:#1f2937}
+#nbk .nbRpIn button{flex:none;border:0;border-radius:10px;padding:0 14px;background:#f59e0b;color:#4a2c00;font:inherit;font-weight:700}
+</style>
 <div id="nbWel" class="hidden" role="dialog" aria-label="নোট খাতায় স্বাগতম">
   <div class="wPat"></div><div class="wRing"><svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><g fill='none' stroke='#f5c542' stroke-width='1.1' opacity='.65'><rect x='40' y='40' width='120' height='120'/><rect x='40' y='40' width='120' height='120' transform='rotate(45 100 100)'/><circle cx='100' cy='100' r='64'/><circle cx='100' cy='100' r='92' stroke-dasharray='2 7'/></g></svg></div><div class="wRing r2"><svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><g fill='none' stroke='#f5c542' stroke-width='1.1' opacity='.65'><rect x='40' y='40' width='120' height='120'/><rect x='40' y='40' width='120' height='120' transform='rotate(45 100 100)'/><circle cx='100' cy='100' r='64'/><circle cx='100' cy='100' r='92' stroke-dasharray='2 7'/></g></svg></div>
   <span class="sp s" style="left:10%;top:14%;animation-delay:0.0s"></span><span class="sp" style="left:86%;top:10%;animation-delay:0.4s"></span><span class="sp" style="left:22%;top:30%;animation-delay:0.7s"></span><span class="sp s" style="left:78%;top:26%;animation-delay:1.1s"></span><span class="sp" style="left:6%;top:46%;animation-delay:1.5s"></span><span class="sp" style="left:92%;top:50%;animation-delay:1.9s"></span><span class="sp s" style="left:16%;top:64%;animation-delay:2.2s"></span><span class="sp" style="left:84%;top:70%;animation-delay:2.6s"></span><span class="sp" style="left:30%;top:82%;animation-delay:0.4s"></span><span class="sp s" style="left:70%;top:86%;animation-delay:0.7s"></span><span class="sp" style="left:48%;top:8%;animation-delay:1.1s"></span><span class="sp" style="left:60%;top:20%;animation-delay:1.5s"></span><span class="sp s" style="left:40%;top:24%;animation-delay:1.8s"></span><span class="sp" style="left:12%;top:86%;animation-delay:2.2s"></span><span class="sp" style="left:92%;top:84%;animation-delay:2.6s"></span><span class="sp s" style="left:52%;top:92%;animation-delay:0.3s"></span><div class="wMoon"></div><div class="wMq"></div>
@@ -9495,7 +9508,7 @@ apply();
     DS.forEach(function(d){var b=document.createElement('button');b.type='button';b.className='tb'+(d[0]===cd?' on':'');b.textContent=d[1];
       b.onclick=function(){if(!cur)return;setDesign(cur,d[0]);G('nbB').dataset.ds=d[0];buildDs();};g.appendChild(b);});
   }
-  var notes=[], cur=null, timer=null, chan=null, loadedFor=null, trashView=false, editing=false, tab='mine', nSeen={}, nChan=null, nT=null;
+  var replies=[], rpChan=null, noWriter=false, notes=[], cur=null, timer=null, chan=null, loadedFor=null, trashView=false, editing=false, tab='mine', nSeen={}, nChan=null, nT=null;
   function G(i){return document.getElementById(i);}
   var root=G('nbk'), list=G('nbList'), ed=G('nbEd');
   function cacheKey(){return 'nbk_'+(window.me&&me.id||'x');}
@@ -9558,7 +9571,7 @@ apply();
     b.textContent=c; b.classList.toggle('hidden',!c);
   }
   function edTitle(n){
-    if(!mine(n)) return 'সঙ্গীর নোট (শুধু দেখা)';
+    if(!mine(n)) return 'সঙ্গীর নোট';
     var saved=notes.some(function(x){return x.id===n.id;});
     if(!(n.shared&&saved)) return 'নোট';
     var r=nSeen[n.id+'|'+peerId()], st=tickState(n);
@@ -9603,7 +9616,7 @@ apply();
   window.__nbLoad=function(){ try{ load(); }catch(e){} };
   function render(){
     var q=(G('nbQ').value||'').trim().toLowerCase();
-    var a=notes.filter(function(n){return (trashView?trashed(n):!trashed(n))&&(!q||(n.title+' '+n.body).toLowerCase().indexOf(q)>-1);});
+    var a=notes.filter(function(n){return (trashView?trashed(n):!trashed(n))&&(!q||(n.title+' '+n.body+' '+(n.writer||'')).toLowerCase().indexOf(q)>-1);});
     if(trashView)a=a.filter(mine); else a=a.filter(function(n){return tab==='mine'?mine(n):!mine(n);});
     G('nbTrashBar').classList.toggle('hidden',!trashView||!a.length);
     G('nbHead').textContent=trashView?'🗑️ ডিলেট করা নোট':'📒 নোট খাতা';
@@ -9613,7 +9626,7 @@ apply();
     list.innerHTML=a.map(function(n){
       var d=new Date(trashed(n)?n.deleted_at:n.updated_at);
       var tag=trashed(n)?'🗑️ ডিলেট: ':(mine(n)?(n.shared?'👥 শেয়ার করা · ':''):(isNewForMe(n)?'🔵 নতুন · ':'👤 সঙ্গীর নোট · '));
-      return '<div class="nbCard" data-id="'+n.id+'" style="background:'+esc(n.color)+'">'+(n.pinned&&!trashView?'<span class="nbPin">📌</span>':'')+'<h4>'+esc(n.title||'শিরোনামহীন')+'</h4><p>'+esc(n.body)+'</p><small>'+tag+d.toLocaleDateString('bn-BD')+((!trashView&&mine(n)&&n.shared)?' '+tickHtml(n):'')+'</small>'+
+      return '<div class="nbCard" data-id="'+n.id+'" style="background:'+esc(n.color)+'">'+(n.pinned&&!trashView?'<span class="nbPin">📌</span>':'')+'<h4>'+esc(n.title||'শিরোনামহীন')+'</h4>'+(n.writer?'<small>✍️ '+esc(n.writer)+'</small>':'')+'<p>'+esc(n.body)+'</p><small>'+(rpCount(n)?'💬 '+bnD(rpCount(n))+'টি উত্তর · ':'')+tag+d.toLocaleDateString('bn-BD')+((!trashView&&mine(n)&&n.shared)?' '+tickHtml(n):'')+'</small>'+
         (trashView?'<div class="nbAct"><button data-a="restore">↩️ ফিরিয়ে আনুন</button><button data-a="purge">❌ চিরতরে মুছুন</button></div>':'<span class="nbDl"><button type="button" data-a="pdf" aria-label="PDF ডাউনলোড">📄 PDF</button><button type="button" data-a="jpg" aria-label="JPG ডাউনলোড">🖼 JPG</button></span>')+'</div>';
     }).join('');
   }
@@ -9624,7 +9637,7 @@ apply();
     sb.from('notebook').select('*').order('updated_at',{ascending:false}).then(function(r){
       if(r.error){T('নোট লোড হয়নি: '+r.error.message);return;}
       notes=r.data||[];sortNotes();saveCache();if(ed.classList.contains('hidden'))render();
-      subNSeen();loadNSeen(deliver);
+      subNSeen();loadNSeen(deliver);subReplies();loadReplies();
     });
     if(!chan&&loadedFor!==me.id){
       loadedFor=me.id;
@@ -9639,16 +9652,57 @@ apply();
     }
   }
   function status(t){G('nbSt').textContent=t;}
-  function rowOf(n){return {id:n.id,owner:me.id,title:n.title,body:n.body,color:n.color,pinned:!!n.pinned,shared:!!n.shared,deleted_at:n.deleted_at||null,created_at:n.created_at,updated_at:n.updated_at};}
+  /* ---------- নোটের নিচে উত্তর ---------- */
+  function rpCount(n){return replies.filter(function(x){return x.note_id===String(n.id);}).length;}
+  function renderReplies(){
+    var box=G('nbRp'),n=cur;
+    var saved=n&&notes.some(function(x){return x.id===n.id;});
+    var show=!!(saved&&(!mine(n)||n.shared||rpCount(n)));
+    box.classList.toggle('hidden',!show);if(!show)return;
+    var L=G('nbRpList');L.textContent='';
+    replies.filter(function(x){return x.note_id===String(n.id);}).forEach(function(x){
+      var own=window.me&&x.author===me.id,d=document.createElement('div');d.className='it'+(own?' me':'');
+      var h=document.createElement('small');h.textContent=(own?'আপনি':'সঙ্গী')+' · '+new Date(x.created_at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+      if(own){var del=document.createElement('button');del.type='button';del.textContent='মুছুন';del.onclick=function(){
+        if(!confirm('এই উত্তর মুছবেন?'))return;
+        sb.from('note_replies').delete().eq('id',x.id).then(function(r){if(r.error)T('মোছা যায়নি');else loadReplies();});};h.appendChild(del);}
+      d.appendChild(h);d.appendChild(document.createTextNode(x.body));L.appendChild(d);
+    });
+  }
+  function loadReplies(){
+    if(!window.sb||!window.me)return;
+    sb.from('note_replies').select('*').order('created_at',{ascending:true}).then(function(r){
+      if(r.error)return;replies=r.data||[];
+      if(cur&&!ed.classList.contains('hidden'))renderReplies();else if(!root.classList.contains('hidden'))render();
+    },function(){});
+  }
+  function subReplies(){
+    if(rpChan||!window.sb)return;
+    try{rpChan=sb.channel('nbk-replies').on('postgres_changes',{event:'*',schema:'public',table:'note_replies'},function(){loadReplies();}).subscribe();}catch(e){}
+  }
+  G('nbRpSend').onclick=function(){
+    var t=G('nbRpT').value.trim(),btn=this;if(!t||!cur||!window.me)return;
+    var id=String(cur.id);btn.disabled=true;
+    sb.from('note_replies').insert({note_id:id,author:me.id,body:t}).then(function(r){
+      btn.disabled=false;
+      if(r.error){T('উত্তর যায়নি: ইন্টারনেট ও note_reply.sql দেখুন');return;}
+      if(cur&&String(cur.id)===id)G('nbRpT').value='';
+      loadReplies();
+    },function(){btn.disabled=false;T('উত্তর যায়নি');});
+  };
+  function rowOf(n){return {id:n.id,owner:me.id,title:n.title,body:n.body,writer:n.writer||'',color:n.color,pinned:!!n.pinned,shared:!!n.shared,deleted_at:n.deleted_at||null,created_at:n.created_at,updated_at:n.updated_at};}
   function upsert(n,after){
-    sb.from('notebook').upsert(rowOf(n),{onConflict:'id'}).then(function(r){
+    var row=rowOf(n);if(noWriter)delete row.writer;
+    sb.from('notebook').upsert(row,{onConflict:'id'}).then(function(r){
+      /* note_reply.sql চালানো না থাকলে লেখকের নাম বাদে বাকি নোট সেভ হবে */
+      if(r.error&&!noWriter&&/writer/.test(r.error.message)){noWriter=true;T('লেখকের নাম সেভ করতে note_reply.sql চালান');upsert(n,after);return;}
       if(r.error)T('সেভ হয়নি: '+r.error.message);
       if(after)after(r);
     });
   }
   function persist(){
     if(!cur||!mine(cur))return;
-    cur.title=G('nbT').value;cur.body=G('nbB').value;cur.updated_at=new Date().toISOString();
+    cur.title=G('nbT').value;cur.body=G('nbB').value;cur.writer=G('nbW').value;cur.updated_at=new Date().toISOString();
     if(notes.indexOf(cur)<0&&!notes.some(function(x){return x.id===cur.id;}))notes.push(cur);
     saveCache();status('সেভ হচ্ছে…');
     upsert(cur,function(r){status(r.error?'⚠️ সেভ হয়নি':'✅ সেভ হয়েছে');});
@@ -9657,9 +9711,10 @@ apply();
   function flush(){if(timer){clearTimeout(timer);timer=null;persist();}}
   function paint(){
     var n=cur,ro=!mine(n);
-    G('nbT').value=n.title;G('nbB').value=n.body;
+    G('nbT').value=n.title;G('nbB').value=n.body;G('nbW').value=n.writer||'';
+    G('nbW').style.display=(ro||!editing)&&!n.writer?'none':'';renderReplies();
     G('nbT').style.background=n.color;G('nbB').style.backgroundColor=n.color;G('nbB').dataset.ds=designOf(n);buildDs();
-    var lock=ro||!editing;G('nbT').readOnly=G('nbB').readOnly=lock;G('nbEdit').style.display=(!ro&&!editing)?'':'none';
+    var lock=ro||!editing;G('nbT').readOnly=G('nbB').readOnly=G('nbW').readOnly=lock;G('nbEdit').style.display=(!ro&&!editing)?'':'none';
     G('nbPin').classList.toggle('on',!!n.pinned);G('nbShare').classList.toggle('on',!!n.shared);
     G('nbPin').style.display=G('nbShare').style.display=G('nbDel').style.display=G('nbSw').style.display=ro?'none':'';G('nbSwL').style.display=ro?'none':'';
     G('nbEdTitle').innerHTML=edTitle(n);
@@ -9667,7 +9722,7 @@ apply();
     status('');
   }
   function dz(on){var b=G('nbDz');b.classList.toggle('hidden',!on);G('nbDzBtn').classList.toggle('on',!!on);}
-  function openNote(n){cur=n;editing=!notes.some(function(x){return x.id===n.id;});dz(false);ed.classList.remove('hidden');paint();if(!mine(n))markNote(n);}
+  function openNote(n){cur=n;editing=!notes.some(function(x){return x.id===n.id;});dz(false);ed.classList.remove('hidden');paint();G('nbRpT').value='';loadReplies();if(!mine(n))markNote(n);}
   function closeEd(){flush();dz(false);ed.classList.add('hidden');cur=null;sortNotes();render();}
   G('nbSw').innerHTML=COLORS.map(function(c){return '<span class="sw" data-c="'+c+'" style="background:'+c+'"></span>';}).join('');
   G('nbEdit').onclick=function(){if(!cur||!mine(cur))return;editing=true;paint();var b=G('nbB');b.focus();try{b.setSelectionRange(b.value.length,b.value.length);}catch(e){}};
@@ -9675,14 +9730,14 @@ apply();
   G('nbDzX').onclick=function(){dz(false);};
   ed.addEventListener('click',function(e){var b=G('nbDz');if(!b.classList.contains('hidden')&&!b.contains(e.target)&&e.target!==G('nbDzBtn'))dz(false);});
   G('nbSw').onclick=function(e){var c=e.target.dataset&&e.target.dataset.c;if(!c||!cur||!mine(cur))return;cur.color=c;paint();queue();};
-  G('nbT').oninput=G('nbB').oninput=function(){if(cur&&mine(cur))queue();};
+  G('nbT').oninput=G('nbW').oninput=G('nbB').oninput=function(){if(cur&&mine(cur))queue();};
   G('nbPin').onclick=function(){if(!cur)return;cur.pinned=!cur.pinned;paint();queue();};
   G('nbShare').onclick=function(){if(!cur)return;cur.shared=!cur.shared;paint();queue();T(cur.shared?'সঙ্গী এখন এই নোট দেখতে পারবে':'নোট এখন শুধু আপনার');};
   /* ডিলেট = ট্র্যাশে পাঠানো (মুছে যায় না) */
   G('nbDel').onclick=function(){
     if(!cur)return;
     clearTimeout(timer);timer=null;
-    cur.title=G('nbT').value;cur.body=G('nbB').value;
+    cur.title=G('nbT').value;cur.body=G('nbB').value;cur.writer=G('nbW').value;
     cur.deleted_at=new Date().toISOString();cur.updated_at=cur.deleted_at;cur.pinned=false;
     var n=cur;saveCache();upsert(n);
     cur=null;ed.classList.add('hidden');render();T('ডিলেট অপশনে রাখা হয়েছে 🗑️');
@@ -9692,7 +9747,7 @@ apply();
     tab='mine';updTabs();
     var now=new Date().toISOString();
     var id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(window.uuid?uuid():String(Date.now()));
-    openNote({id:id,owner:me.id,title:'',body:'',color:COLORS[0],pinned:false,shared:false,deleted_at:null,created_at:now,updated_at:now});
+    openNote({id:id,owner:me.id,title:'',body:'',writer:'',color:COLORS[0],pinned:false,shared:false,deleted_at:null,created_at:now,updated_at:now});
     G('nbT').focus();
   };
   list.onclick=function(e){
@@ -9809,7 +9864,7 @@ apply();
   async function notePdf(n,fmt){
     if(!n||pdfBusy)return;
     fmt=fmt==='jpg'?'jpg':'pdf';
-    var title=(n===cur?G('nbT').value:n.title)||'',body=(n===cur?G('nbB').value:n.body)||'';
+    var title=(n===cur?G('nbT').value:n.title)||'',body=(n===cur?G('nbB').value:n.body)||'',wr=(n===cur?G('nbW').value:n.writer)||'';
     pdfBusy=true;T(fmt==='jpg'?'🖼 JPG তৈরি হচ্ছে…':'📄 PDF তৈরি হচ্ছে…');
     try{
       var f=curFont(),fam='"'+f+'","Tiro Bangla","Hind Siliguri","Noto Sans Bengali",sans-serif';
@@ -9835,7 +9890,7 @@ apply();
           rr(ctx,PAD,y,CW,hh,18);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.16)';ctx.stroke();
           ctx.font='700 32px '+fam;ctx.fillStyle='#3a2f10';
           tl.forEach(function(t,j){ctx.fillText(t,PAD+24,y+20+j*44+32);});
-          ctx.font='400 15px '+fam;ctx.fillStyle='#6b5a2a';ctx.fillText('📒 '+dt,PAD+24,y+20+tl.length*44+22);
+          ctx.font='400 15px '+fam;ctx.fillStyle='#6b5a2a';ctx.fillText('📒 '+dt+(wr?'  ·  ✍️ '+wr:''),PAD+24,y+20+tl.length*44+22);
           y+=hh+22;
         }
         ctx.font='400 '+FS+'px '+fam;
